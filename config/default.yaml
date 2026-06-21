@@ -1,0 +1,18 @@
+# Golden Eye configuration
+# Edit these values to tune the pattern engine without touching code.
+
+pattern:
+  window_size: 20      # how many past candles define "the pattern shape"
+  horizon: 10           # how many candles ahead we're reading outcomes for
+  k_neighbors: 50       # how many historical analogues to compare against
+
+validation:
+  min_train_size: 300   # minimum history required before walk-forward starts
+  min_acceptable_accuracy: 0.53   # below this, treat the "edge" as noise
+
+simulation:
+  default_leverage: 1.0
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
