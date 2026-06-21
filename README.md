@@ -236,6 +236,41 @@ reads/writes the SQLite database on the persistent disk.
 takes ~30-60 seconds to wake on the next request. That's normal, not a bug —
 the first scan after idle time will just be slow to start.
 
+---
+
+## Automated daily check (honesty-gated signals)
+
+`src/golden_eye/automation/` adds an automated version that fetches fresh
+crypto data daily and only logs a "signal" if the pattern-matching clears a
+real validation bar. **It does not send a signal every day** — most days,
+correctly, it finds nothing trustworthy and logs that honestly instead.
+
+```bash
+python -m golden_eye.automation.run_daily --symbols BTCUSDT ETHUSDT --min-accuracy 0.55
+```
+
+- Pulls candles from Binance's public API (no account/API key needed —
+  this only reads public market data, never trades)
+- Caches them in `price_history` and runs walk-forward validation
+- Only if accuracy ≥ `--min-accuracy` does it run the live scan and log a
+  signal; otherwise it logs "checked, no signal" so silence is never
+  ambiguous with "didn't run"
+
+### Scheduling it
+
+`.github/workflows/daily_check.yml` runs this automatically once a day via
+GitHub Actions (free for public repos, generous free minutes for private
+ones) and commits the updated database back to the repo so results persist.
+Edit the `cron:` line and `--symbols` list to taste. Trigger it manually
+anytime from the repo's **Actions** tab → "Daily Pattern Check" → "Run workflow".
+
+### Why it stays quiet most days
+
+If a pattern reliably predicted price moves, it would stop working as soon as
+enough people traded on it — this isn't a limitation specific to this tool,
+it's how markets behave once an edge becomes known. A daily job that always
+sends *something* would be manufacturing false confidence. This one doesn't.
+
 ## Disclaimer
 
 This is a research/educational tool, not financial advice. It does not

@@ -22,7 +22,12 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
-data/*.db
+# Note: data/golden_eye.db is intentionally NOT ignored when using the
+# GitHub Actions daily job, since that workflow commits it back to the
+# repo to persist results between runs. If you're only running locally
+# (not using .github/workflows/daily_check.yml), you may prefer to
+# ignore it instead -- uncomment the line below in that case:
+# data/golden_eye.db
 data/*.db-journal
 
 # Secrets
