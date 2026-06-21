@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: golden-eye-api
+    runtime: python
+    plan: free
+    rootDir: .
+    buildCommand: "pip install -r backend/requirements.txt && pip install -e ."
+    startCommand: "uvicorn backend.app:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: GOLDEN_EYE_DB_PATH
+        value: /var/data/golden_eye.db
+      - key: PYTHON_VERSION
+        value: 3.11.9
+    disk:
+      name: golden-eye-data
+      mountPath: /var/data
+      sizeGB: 1

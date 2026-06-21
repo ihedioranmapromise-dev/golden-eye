@@ -1,0 +1,60 @@
+:root {
+  /* Color tokens -- "instrument panel", not crypto-hype */
+  --ink: #0B1220;
+  --ink-raised: #121B2E;
+  --ink-line: #24304A;
+  --parchment: #EDE8DC;
+  --parchment-dim: #A8A290;
+  --amber: #C98A3B;
+  --teal: #4A8B85;
+  --rust: #B85C4E;
+  --teal-glow: rgba(74, 139, 133, 0.18);
+  --rust-glow: rgba(184, 92, 78, 0.18);
+
+  --font-display: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ink);
+  color: var(--parchment);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+}
+
+input, button {
+  outline: none;
+}
+
+input:focus-visible, button:focus-visible, select:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -35,6 +35,8 @@ src/golden_eye/
 │   └── walk_forward.py  # no-lookahead backtest of the whole approach
 ├── simulation/       # turns pattern reads into dollar-denominated outcomes
 │   └── position.py
+├── storage/          # SQLite persistence layer
+│   └── database.py   # price_history cache + scan_log audit trail
 └── cli/              # interactive terminal entry point
     ├── display.py
     └── main.py
@@ -43,6 +45,7 @@ config/default.yaml   # tunable parameters (window size, horizon, k, etc.)
 tests/                 # pytest suite covering each module
 data/raw/              # put your real OHLCV CSVs here (gitignored)
 data/processed/        # cached/derived datasets (gitignored)
+data/golden_eye.db     # SQLite database (gitignored, created on first run)
 ```
 
 ### How the pattern-matching works
@@ -117,6 +120,34 @@ python -m golden_eye.cli.main --csv data/raw/your_data.csv --skip-validation
    that exact position would have returned across every historical
    analogue: win rate, average win/loss, best/worst case, expected value.
 
+### Persistence (SQLite)
+
+Every run automatically:
+- Caches the loaded OHLCV data in `data/golden_eye.db` (re-importing the
+  same CSV later upserts rather than duplicating)
+- Logs the scan's results (and any simulated position) to a permanent
+  `scan_log` table, so you build a real history of what the engine said
+  over time
+
+Review past scans:
+
+```bash
+python -m golden_eye.cli.main --history              # all assets
+python -m golden_eye.cli.main --csv data/raw/x.csv --history   # one asset
+```
+
+Skip saving for a one-off/throwaway run:
+
+```bash
+python -m golden_eye.cli.main --no-save
+```
+
+Use a different database file (e.g. for testing):
+
+```bash
+python -m golden_eye.cli.main --db data/scratch.db
+```
+
 ---
 
 ## Running tests
@@ -149,6 +180,61 @@ validation thresholds without touching code.
       ~100k windows
 - [ ] Add a `notebooks/` exploration for parameter sweeps (window × horizon × k)
 - [ ] Optional: alerting (Telegram/email) when a high-confidence pattern fires
+
+---
+
+## Web app (backend + frontend)
+
+The CLI is the reference implementation. `backend/` and `frontend/` wrap the
+same engine with a browser UI.
+
+```
+backend/            # FastAPI app exposing /scan, /simulate, /history, /upload-csv
+frontend/            # React (Vite) dashboard
+render.yaml           # Render deploy config for the backend
+```
+
+### Run locally
+
+Backend:
+```bash
+pip install -r backend/requirements.txt
+pip install -e .
+uvicorn backend.app:app --reload --port 8000
+```
+
+Frontend (separate terminal):
+```bash
+cd frontend
+npm install
+cp .env.example .env   # points VITE_API_BASE at localhost:8000
+npm run dev
+```
+
+Open the URL Vite prints (usually http://localhost:5173).
+
+### Deploy for real
+
+**Backend → Render**
+1. Push this repo to GitHub (already done if you're reading this from there)
+2. In Render: New → Blueprint → point at this repo → it reads `render.yaml`
+   automatically and provisions the API + a persistent disk for the SQLite
+   database
+3. Note the deployed URL, e.g. `https://golden-eye-api.onrender.com`
+
+**Frontend → Vercel**
+1. In Vercel: New Project → import this repo → set **Root Directory** to
+   `frontend`
+2. Add an environment variable: `VITE_API_BASE` = your Render backend URL
+   from the step above
+3. Deploy. Vercel auto-detects Vite via `vercel.json`.
+
+Once both are live, open the Vercel URL — it talks to your Render API, which
+reads/writes the SQLite database on the persistent disk.
+
+**Note on Render's free tier:** the service spins down after inactivity and
+takes ~30-60 seconds to wake on the next request. That's normal, not a bug —
+the first scan after idle time will just be slow to start.
 
 ## Disclaimer
 
