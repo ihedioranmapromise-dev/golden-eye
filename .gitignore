@@ -22,6 +22,8 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+data/*.db
+data/*.db-journal
 
 # Secrets
 .env

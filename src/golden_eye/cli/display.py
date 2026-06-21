@@ -60,3 +60,29 @@ def print_position_simulation(sim: dict) -> None:
     print(f"{'-' * 60}")
     print("  This is a historical distribution, NOT a guarantee.")
     print("  Past analogues do not assure future results.\n")
+
+
+def print_scan_history(history) -> None:
+    """Display past scan_log rows. `history` is a pandas DataFrame."""
+    if history is None or len(history) == 0:
+        print("\nNo scan history found yet. Run a scan first.\n")
+        return
+
+    print(f"\n{'=' * 90}")
+    print(f"  SCAN HISTORY ({len(history)} record{'s' if len(history) != 1 else ''})")
+    print(f"{'=' * 90}")
+    for _, row in history.iterrows():
+        print(f"\n  [{row['id']}] {row['timestamp']}  |  asset: {row['asset']}")
+        print(f"      window={row['window_size']} horizon={row['horizon']} k={row['k_neighbors']} "
+              f"  sample_size={row['sample_size']}")
+        print(f"      prob_up={row['probability_up']*100:.1f}%  "
+              f"expected_move={row['expected_move_pct']:+.2f}%  "
+              f"range=[{row['worst_case_pct']:+.2f}%, {row['best_case_pct']:+.2f}%]")
+        if row["validation_accuracy"] is not None:
+            print(f"      validation_accuracy={row['validation_accuracy']*100:.1f}% "
+                  f"verdict={row['validation_verdict']}")
+        if row["simulated_amount_usd"] is not None:
+            print(f"      simulated ${row['simulated_amount_usd']:.2f} -> "
+                  f"expected_value=${row['simulated_expected_value']:+.2f}  "
+                  f"range=[${row['simulated_worst_case_usd']:+.2f}, ${row['simulated_best_case_usd']:+.2f}]")
+    print(f"\n{'=' * 90}\n")
