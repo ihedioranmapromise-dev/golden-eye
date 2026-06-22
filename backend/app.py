@@ -215,3 +215,32 @@ def history(asset: Optional[str] = None, limit: int = 50):
     """Return past scan_log rows, most recent first."""
     df = get_scan_history(asset=asset, limit=limit, db_path=DB_PATH)
     return {"records": df.to_dict(orient="records")}
+
+
+@app.get("/trend")
+def trend(asset: Optional[str] = None, limit: int = 200):
+    """
+    Return validation accuracy over time, oldest first (chart-ready order).
+    Includes every logged scan, not just signal days, so the chart shows
+    the full honest trend -- including long stretches near 50% (no edge).
+    """
+    df = get_scan_history(asset=asset, limit=limit, db_path=DB_PATH)
+    if len(df) == 0:
+        return {"points": []}
+
+    df = df.sort_values("timestamp")  # get_scan_history returns DESC; chart wants ASC
+    points = [
+        {
+            "timestamp": row["timestamp"],
+            "asset": row["asset"],
+            "window_size": row["window_size"],
+            "horizon": row["horizon"],
+            "k_neighbors": row["k_neighbors"],
+            "accuracy": row["validation_accuracy"],
+            "verdict": row["validation_verdict"],
+            "is_signal": isinstance(row["notes"], str) and "SIGNAL" in row["notes"],
+        }
+        for _, row in df.iterrows()
+        if row["validation_accuracy"] is not None
+    ]
+    return {"points": points}

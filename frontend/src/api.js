@@ -66,3 +66,10 @@ export async function getHistory(asset, limit = 50) {
   const res = await fetch(`${API_BASE}/history?${params.toString()}`)
   return handle(res)
 }
+
+export async function getTrend(asset, limit = 200) {
+  const params = new URLSearchParams({ limit })
+  if (asset) params.set('asset', asset)
+  const res = await fetch(`${API_BASE}/trend?${params.toString()}`)
+  return handle(res)
+}

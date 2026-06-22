@@ -25,10 +25,11 @@ jobs:
 
       - name: Run daily check
         run: |
-          python -m golden_eye.automation.run_daily \
-            --symbols BTCUSDT ETHUSDT \
-            --min-accuracy 0.55 \
-            --db data/golden_eye.db
+          python -m golden_eye.automation.run_daily --config config/automation.yaml
+
+      - name: Print weekly digest
+        run: |
+          python -m golden_eye.automation.run_digest --days 7
 
       - name: Commit updated database
         run: |

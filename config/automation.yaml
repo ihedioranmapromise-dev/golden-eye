@@ -1,0 +1,24 @@
+# Golden Eye daily automation config
+# Edit this to change what gets checked, without touching code or the
+# GitHub Actions workflow file.
+
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+  # Add more Binance pairs here, e.g.:
+  # - SOLUSDT
+  # - BNBUSDT
+
+min_accuracy: 0.55   # walk-forward accuracy required to fire a signal
+
+interval: "1d"        # candle interval: 1d, 4h, 1h, etc.
+candle_limit: 500     # how many recent candles to fetch per check
+
+# Parameter sweep: each entry is [window_size, horizon, k_neighbors].
+# Different combos capture different pattern lengths/timeframes --
+# there's no single "correct" choice, so several are checked daily.
+config_sweep:
+  - [10, 5, 30]
+  - [20, 10, 50]
+  - [30, 15, 50]
+  - [50, 20, 75]

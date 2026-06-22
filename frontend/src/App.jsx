@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
 import DistributionStrip from './DistributionStrip.jsx'
-import { runScan, runSimulate, uploadCsv, getHistory } from './api.js'
+import TrendChart from './TrendChart.jsx'
+import { runScan, runSimulate, uploadCsv, getHistory, getTrend } from './api.js'
 import './app.css'
 
 const DEFAULT_PARAMS = { windowSize: 20, horizon: 10, kNeighbors: 50 }
@@ -25,6 +26,10 @@ export default function App() {
   const [history, setHistory] = useState(null)
   const [historyLoading, setHistoryLoading] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
+
+  const [trend, setTrend] = useState(null)
+  const [trendLoading, setTrendLoading] = useState(false)
+  const [showTrend, setShowTrend] = useState(false)
 
   const handleScan = useCallback(async () => {
     setScanLoading(true)
@@ -103,6 +108,21 @@ export default function App() {
     }
     setShowHistory((s) => !s)
   }, [asset, showHistory])
+
+  const handleToggleTrend = useCallback(async () => {
+    if (!showTrend) {
+      setTrendLoading(true)
+      try {
+        const result = await getTrend(asset)
+        setTrend(result.points)
+      } catch (e) {
+        setTrend([])
+      } finally {
+        setTrendLoading(false)
+      }
+    }
+    setShowTrend((s) => !s)
+  }, [asset, showTrend])
 
   const reading = scanResult?.reading
   const validation = scanResult?.validation
@@ -285,6 +305,28 @@ export default function App() {
             )}
           </section>
         )}
+
+        {/* ---- Trend ---- */}
+        <section className="panel panel--trend">
+          <button className="btn btn--ghost" onClick={handleToggleTrend}>
+            {showTrend ? 'Hide accuracy trend' : 'Show accuracy trend'}
+          </button>
+          {showTrend && (
+            <div className="trend-wrap">
+              {trendLoading && <p className="hint">Loading…</p>}
+              {!trendLoading && trend && (
+                <>
+                  <p className="hint" style={{ marginTop: 16 }}>
+                    Validation accuracy across every logged check for this asset, over time.
+                    A flat line near 50% for a long stretch is itself the honest result — it
+                    means no dependable edge has been found yet, not that the system is broken.
+                  </p>
+                  <TrendChart points={trend} minAccuracy={0.55} />
+                </>
+              )}
+            </div>
+          )}
+        </section>
 
         {/* ---- History ---- */}
         <section className="panel panel--history">
